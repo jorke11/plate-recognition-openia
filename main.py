@@ -22,7 +22,7 @@ def parse_plate_response(raw: str) -> PlateRecognition:
         if key == "success":
             data["success"] = value.lower() == "true"
         elif key == "plate":
-            data["plate"] = value.replace(" ", "").upper()
+            data["plate"] = "".join(c for c in value.upper() if c.isalnum())
         elif key in data:
             data[key] = value
 
