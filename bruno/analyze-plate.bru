@@ -1,0 +1,42 @@
+meta {
+  name: Analyze Plate
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{base_url}}/analyze-plate
+  body: multipart-form
+}
+
+body:multipart-form {
+  ~file: @file(../sample_plate.jpg)
+}
+
+tests {
+  test("Status is 200", function() {
+    expect(res.status).to.equal(200);
+  });
+
+  test("Response has recognition field", function() {
+    expect(res.body).to.have.property("recognition");
+  });
+
+  test("Recognition has required fields", function() {
+    const r = res.body.recognition;
+    expect(r).to.have.property("success");
+    expect(r).to.have.property("plate");
+    expect(r).to.have.property("city");
+    expect(r).to.have.property("color");
+    expect(r).to.have.property("type");
+  });
+
+  test("Response has training_data field", function() {
+    expect(res.body).to.have.property("training_data");
+  });
+
+  test("training_data has messages array", function() {
+    expect(res.body.training_data).to.have.property("messages");
+    expect(res.body.training_data.messages).to.be.an("array");
+  });
+}
