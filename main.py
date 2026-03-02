@@ -1,6 +1,6 @@
 from fastapi import FastAPI, File, HTTPException, UploadFile
 
-from models.schemas import PlateRecognition, PlateResponse
+from models.schemas import PlateRecognition
 from services.openai_service import analyze_plate_image
 
 ALLOWED_MIME_TYPES = {"image/jpeg", "image/png", "image/webp", "image/gif"}
@@ -29,7 +29,7 @@ def parse_plate_response(raw: str) -> PlateRecognition:
     return PlateRecognition(**data)
 
 
-@app.post("/analyze-plate", response_model=PlateResponse)
+@app.post("/analyze-plate", response_model=PlateRecognition)
 async def analyze_plate(file: UploadFile = File(...)):
     if not file:
         raise HTTPException(status_code=400, detail="No file provided.")
@@ -46,4 +46,4 @@ async def analyze_plate(file: UploadFile = File(...)):
     raw_response = analyze_plate_image(image_bytes, mime_type)
     recognition = parse_plate_response(raw_response)
 
-    return PlateResponse(recognition=recognition)
+    return recognition
