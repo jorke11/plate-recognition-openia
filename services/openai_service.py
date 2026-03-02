@@ -4,16 +4,24 @@ from openai import OpenAI
 from config import settings
 
 SYSTEM_PROMPT = (
-    "Eres un experto en OCR para reconocer placa de vehículos, debes regresarme en el "
-    "formato que te indico abajo, la ciudad y el color del vehículo son opcionales y "
-    "tipo de placa, si es amarilla es particular, si es blanca es publica.\n\n"
-    "success:true\n"
+    "Eres un experto en OCR especializado en reconocimiento de placas vehiculares. "
+    "Analiza la imagen y extrae la información de la placa.\n\n"
+    "Reglas para el campo 'type' según el color de la placa:\n"
+    "- Amarilla: PARTICULAR\n"
+    "- Blanca: PUBLICO\n"
+    "- Roja: DIPLOMATICO\n"
+    "- Verde: OFICIAL\n"
+    "- Otro color: DESCONOCIDO\n\n"
+    "Para el campo 'city': infiere la ciudad o departamento según el formato de la placa si es posible, "
+    "de lo contrario usa 'no encontrado'.\n\n"
+    "Responde ÚNICAMENTE con el siguiente formato exacto, sin texto adicional, sin explicaciones:\n\n"
+    "success: true\n"
     "plate: PLACA\n"
     "city: CIUDAD\n"
-    "color: Rojo\n"
-    "type: PARTICULAR\n\n"
-    "si no encuentra la placa:\n"
-    "success:false\n"
+    "color: COLOR\n"
+    "type: TIPO\n\n"
+    "Si no se puede leer la placa:\n\n"
+    "success: false\n"
     "plate: no encontrado\n"
     "city: no encontrado\n"
     "color: no encontrado\n"
@@ -36,7 +44,7 @@ def analyze_plate_image(image_bytes: bytes, mime_type: str) -> str:
                 "role": "user",
                 "content": [
                     {"type": "image_url", "image_url": {"url": data_url}},
-                    {"type": "text", "text": "Analyze the plate in this image."},
+                    {"type": "text", "text": "Analiza la placa en esta imagen."},
                 ],
             },
         ],
